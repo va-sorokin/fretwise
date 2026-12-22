@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.fretwise.app.FretwiseViewModel
 import com.fretwise.app.data.FretwiseSettings
 import com.fretwise.app.music.ChordIdentifier
+import com.fretwise.app.music.Instrument
 import com.fretwise.app.music.Fingering
 import com.fretwise.app.ui.FretwiseIcons
 import com.fretwise.app.ui.theme.FretwiseTheme
@@ -61,7 +62,7 @@ fun ChordFinderScreen(
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
-        FinderTopBar(instrumentLabel = "Guitar · ${settings.tuning.label}", onOpenSettings = onOpenSettings)
+        FinderTopBar(instrumentLabel = "${settings.instrument.label} · ${settings.tuning.label}", onOpenSettings = onOpenSettings)
         Column(
             Modifier
                 .weight(1f)
@@ -211,7 +212,7 @@ private fun ChordFinderScreenPreview() {
         Surface(color = MaterialTheme.colorScheme.background) {
             ChordFinderScreen(
                 settings = FretwiseSettings(onboarded = true),
-                frets = Fingering.Default.frets,
+                frets = Fingering.initial(Instrument.Guitar).frets,
                 baseFret = 1,
                 onSetFret = { _, _ -> },
                 onShiftWindow = {},

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -28,8 +29,6 @@ private object Routes {
 fun FretwiseApp(viewModel: FretwiseViewModel = viewModel()) {
     val navController = rememberNavController()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
-    val frets by viewModel.frets.collectAsStateWithLifecycle()
-    val baseFret by viewModel.baseFret.collectAsStateWithLifecycle()
     // Decided once: finishing onboarding must not swap the graph's start under the user.
     val startDestination = remember { if (settings.onboarded) Routes.FINDER else Routes.WELCOME }
 
@@ -37,6 +36,8 @@ fun FretwiseApp(viewModel: FretwiseViewModel = viewModel()) {
         NavHost(navController = navController, startDestination = startDestination) {
             composable(Routes.WELCOME) {
                 WelcomeScreen(
+                    instrument = settings.instrument,
+                    onSelect = { instrument -> viewModel.updateSettings { it.copy(instrument = instrument) } },
                     onGetStarted = {
                         viewModel.updateSettings { it.copy(onboarded = true) }
                         navController.navigate(Routes.FINDER) {
@@ -46,15 +47,20 @@ fun FretwiseApp(viewModel: FretwiseViewModel = viewModel()) {
                 )
             }
             composable(Routes.FINDER) {
-                ChordFinderScreen(
-                    settings = settings,
-                    frets = frets,
-                    baseFret = baseFret,
-                    onSetFret = viewModel::setFret,
-                    onShiftWindow = viewModel::shiftWindow,
-                    onClear = viewModel::clearFrets,
-                    onOpenSettings = { navController.navigate(Routes.SETTINGS) { launchSingleTop = true } },
-                )
+                val neck = viewModel.neck(settings.instrument)
+                key(settings.instrument) {
+                    val frets by neck.frets.collectAsStateWithLifecycle()
+                    val baseFret by neck.baseFret.collectAsStateWithLifecycle()
+                    ChordFinderScreen(
+                        settings = settings,
+                        frets = frets,
+                        baseFret = baseFret,
+                        onSetFret = neck::setFret,
+                        onShiftWindow = neck::shiftWindow,
+                        onClear = neck::clearFrets,
+                        onOpenSettings = { navController.navigate(Routes.SETTINGS) { launchSingleTop = true } },
+                    )
+                }
             }
             composable(Routes.SETTINGS) {
                 SettingsScreen(

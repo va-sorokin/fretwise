@@ -44,10 +44,16 @@ import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.fretwise.app.music.Instrument
 import com.fretwise.app.ui.theme.FretwiseTheme
 
 @Composable
-fun WelcomeScreen(onGetStarted: () -> Unit, modifier: Modifier = Modifier) {
+fun WelcomeScreen(
+    instrument: Instrument,
+    onSelect: (Instrument) -> Unit,
+    onGetStarted: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier
             .fillMaxSize()
@@ -60,7 +66,7 @@ fun WelcomeScreen(onGetStarted: () -> Unit, modifier: Modifier = Modifier) {
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(28.dp),
         ) {
-            HeroCard()
+            HeroCard(instrument)
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
                     "Fret it. We’ll name it.",
@@ -74,7 +80,7 @@ fun WelcomeScreen(onGetStarted: () -> Unit, modifier: Modifier = Modifier) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            InstrumentPicker()
+            InstrumentPicker(instrument, onSelect)
         }
         Button(
             onClick = onGetStarted,
@@ -90,7 +96,7 @@ fun WelcomeScreen(onGetStarted: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun HeroCard() {
+private fun HeroCard(instrument: Instrument) {
     Box(
         Modifier
             .fillMaxWidth()
@@ -99,7 +105,7 @@ private fun HeroCard() {
             .clearAndSetSemantics {},
         contentAlignment = Alignment.Center,
     ) {
-        GShapeIllustration(Modifier.padding(top = 24.dp))
+        GShapeIllustration(instrument, Modifier.padding(top = 24.dp))
         Box(
             Modifier
                 .align(Alignment.BottomEnd)
@@ -118,17 +124,20 @@ private fun HeroCard() {
     }
 }
 
-/** A G major shape on a stylized neck: six strings, four frets, three fretted dots. */
+/** A G major shape on a stylized neck: four frets, three fretted dots. */
 @Composable
-private fun GShapeIllustration(modifier: Modifier = Modifier) {
+private fun GShapeIllustration(instrument: Instrument, modifier: Modifier = Modifier) {
     val colors = FretwiseTheme.colors
     val dotColor = MaterialTheme.colorScheme.primary
-    val stringSpacing = 40.dp
+    val stringSpacing = 200.dp / (instrument.stringCount - 1)
     val fretSpacing = 60.dp
-    val stringWidths = listOf(3.dp, 3.dp, 2.dp, 2.dp, 1.5.dp, 1.5.dp)
-    // (string, fret) of each fretted note: low E fret 3, A fret 2, high E fret 3.
-    val dots = listOf(0 to 3, 1 to 2, 5 to 3)
-    val openStrings = listOf(2, 3, 4)
+    val dots = when (instrument) {
+        Instrument.Guitar -> listOf(0 to 3, 1 to 2, 5 to 3)
+        Instrument.Ukulele -> listOf(1 to 2, 2 to 3, 3 to 2)
+    }
+    val openStrings = (0 until instrument.stringCount).filter { string ->
+        dots.none { it.first == string }
+    }
 
     Box(modifier.size(width = 200.dp, height = 240.dp)) {
         Canvas(Modifier.matchParentSize()) {
@@ -145,7 +154,8 @@ private fun GShapeIllustration(modifier: Modifier = Modifier) {
                     size = Size(size.width + 2 * overhang, 3.dp.toPx()),
                 )
             }
-            stringWidths.forEachIndexed { string, width ->
+            repeat(instrument.stringCount) { string ->
+                val width = if (instrument == Instrument.Guitar && string < 2) 3.dp else 2.dp
                 drawRect(
                     colors.string,
                     topLeft = Offset(string * stringSpacing.toPx(), 0f),
@@ -157,7 +167,7 @@ private fun GShapeIllustration(modifier: Modifier = Modifier) {
             Text(
                 "O",
                 modifier = Modifier
-                    .offset(x = string * stringSpacing - 12.dp, y = (-36).dp)
+                    .offset(x = stringSpacing * string - 12.dp, y = (-36).dp)
                     .width(24.dp),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground,
@@ -168,8 +178,8 @@ private fun GShapeIllustration(modifier: Modifier = Modifier) {
             Box(
                 Modifier
                     .offset(
-                        x = string * stringSpacing + 1.dp - 18.dp,
-                        y = fret * fretSpacing - fretSpacing / 2 - 18.dp,
+                        x = stringSpacing * string + 1.dp - 18.dp,
+                        y = fretSpacing * fret - fretSpacing / 2 - 18.dp,
                     )
                     .size(36.dp)
                     .shadow(4.dp, CircleShape)
@@ -180,7 +190,7 @@ private fun GShapeIllustration(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun InstrumentPicker() {
+private fun InstrumentPicker(instrument: Instrument, onSelect: (Instrument) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
             "Your instrument",
@@ -193,8 +203,15 @@ private fun InstrumentPicker() {
                 .semantics { contentDescription = "Your instrument" },
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            InstrumentCard("Guitar", "6 strings", selected = true, enabled = true, Modifier.weight(1f))
-            InstrumentCard("Ukulele", "Coming soon", selected = false, enabled = false, Modifier.weight(1f))
+            Instrument.entries.forEach { option ->
+                InstrumentCard(
+                    name = option.label,
+                    detail = "${option.stringCount} strings",
+                    selected = instrument == option,
+                    onClick = { onSelect(option) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 }
@@ -204,7 +221,7 @@ private fun InstrumentCard(
     name: String,
     detail: String,
     selected: Boolean,
-    enabled: Boolean,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -212,11 +229,10 @@ private fun InstrumentCard(
         modifier = modifier
             .height(76.dp)
             .clip(RoundedCornerShape(16.dp))
-            // Only one instrument exists today, so selecting is a no-op.
-            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = {}),
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
         shape = RoundedCornerShape(16.dp),
         color = if (selected) scheme.surfaceContainerHigh else Color.Transparent,
-        contentColor = if (enabled) scheme.onBackground else scheme.outline,
+        contentColor = scheme.onBackground,
         border = if (selected) BorderStroke(2.dp, scheme.primary) else BorderStroke(1.dp, scheme.outlineVariant),
     ) {
         Column(
@@ -227,7 +243,7 @@ private fun InstrumentCard(
             Text(
                 detail,
                 style = MaterialTheme.typography.bodySmall,
-                color = if (enabled) scheme.onSurfaceVariant else scheme.outline,
+                color = scheme.onSurfaceVariant,
             )
         }
     }
@@ -238,7 +254,7 @@ private fun InstrumentCard(
 private fun WelcomeScreenPreview() {
     FretwiseTheme {
         Surface(color = MaterialTheme.colorScheme.background) {
-            WelcomeScreen(onGetStarted = {})
+            WelcomeScreen(Instrument.Guitar, onSelect = {}, onGetStarted = {})
         }
     }
 }

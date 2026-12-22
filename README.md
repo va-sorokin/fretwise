@@ -1,6 +1,6 @@
 # Fretwise
 
-Android chord finder: tap notes on a guitar neck, see the chord name.
+Android chord finder: tap notes on a guitar or high-G ukulele (G4 C4 E4 A4) neck, see the chord name.
 Kotlin + Jetpack Compose (Material 3), single activity.
 
 ## Layout

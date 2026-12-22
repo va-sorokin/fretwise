@@ -2,6 +2,7 @@ package com.fretwise.app.data
 
 import android.content.Context
 import androidx.core.content.edit
+import com.fretwise.app.music.Instrument
 import com.fretwise.app.music.Notation
 import com.fretwise.app.music.Tuning
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -10,12 +11,18 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 data class FretwiseSettings(
-    val tuning: Tuning = Tuning.Standard,
+    val instrument: Instrument = Instrument.Guitar,
+    val guitarTuning: Tuning = Tuning.Standard,
     val notation: Notation = Notation.Sharps,
     val leftHanded: Boolean = false,
     val noteNamesOnDots: Boolean = true,
     val onboarded: Boolean = false,
-)
+) {
+    val tuning: Tuning get() = when (instrument) {
+        Instrument.Guitar -> guitarTuning
+        Instrument.Ukulele -> Tuning.HighG
+    }
+}
 
 /** Small, synchronous store: the start screen depends on [FretwiseSettings.onboarded] at launch. */
 class SettingsRepository(context: Context) {
@@ -32,7 +39,8 @@ class SettingsRepository(context: Context) {
     private fun load(): FretwiseSettings {
         val defaults = FretwiseSettings()
         return FretwiseSettings(
-            tuning = enumOrDefault(prefs.getString(KEY_TUNING, null), defaults.tuning),
+            instrument = enumOrDefault(prefs.getString(KEY_INSTRUMENT, null), defaults.instrument),
+            guitarTuning = enumOrDefault(prefs.getString(KEY_TUNING, null), defaults.guitarTuning),
             notation = enumOrDefault(prefs.getString(KEY_NOTATION, null), defaults.notation),
             leftHanded = prefs.getBoolean(KEY_LEFT_HANDED, defaults.leftHanded),
             noteNamesOnDots = prefs.getBoolean(KEY_NOTE_NAMES, defaults.noteNamesOnDots),
@@ -41,7 +49,8 @@ class SettingsRepository(context: Context) {
     }
 
     private fun save(settings: FretwiseSettings) = prefs.edit {
-        putString(KEY_TUNING, settings.tuning.name)
+        putString(KEY_INSTRUMENT, settings.instrument.name)
+        putString(KEY_TUNING, settings.guitarTuning.name)
         putString(KEY_NOTATION, settings.notation.name)
         putBoolean(KEY_LEFT_HANDED, settings.leftHanded)
         putBoolean(KEY_NOTE_NAMES, settings.noteNamesOnDots)
@@ -52,6 +61,7 @@ class SettingsRepository(context: Context) {
         enumValues<E>().firstOrNull { it.name == name } ?: default
 
     private companion object {
+        const val KEY_INSTRUMENT = "instrument"
         const val KEY_TUNING = "tuning"
         const val KEY_NOTATION = "notation"
         const val KEY_LEFT_HANDED = "left_handed"

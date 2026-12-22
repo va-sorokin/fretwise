@@ -1,8 +1,6 @@
 package com.fretwise.app.ui.settings
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -19,7 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -37,7 +34,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -46,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fretwise.app.data.FretwiseSettings
 import com.fretwise.app.music.Notation
+import com.fretwise.app.music.Instrument
 import com.fretwise.app.music.Tuning
 import com.fretwise.app.ui.FretwiseIcons
 import com.fretwise.app.ui.theme.FretwiseTheme
@@ -78,19 +75,25 @@ fun SettingsScreen(
 
         Column(Modifier.verticalScroll(rememberScrollState())) {
             SettingsSection("Instrument", divided = false, selectable = true) {
-                OptionRow(name = "Guitar", detail = "6 strings", selected = true, onClick = {})
-                OptionRow(name = "Ukulele", detail = "4 strings · G C E A", selected = false, enabled = false, onClick = {}) {
-                    SoonBadge()
+                Instrument.entries.forEach { instrument ->
+                    OptionRow(
+                        name = instrument.label,
+                        detail = "${instrument.stringCount} strings",
+                        selected = settings.instrument == instrument,
+                        onClick = { onUpdate { it.copy(instrument = instrument) } },
+                    )
                 }
             }
             SettingsSection("Tuning", selectable = true) {
-                Tuning.entries.forEach { tuning ->
+                Tuning.entries.filter { it.instrument == settings.instrument }.forEach { tuning ->
                     OptionRow(
                         name = tuning.label,
                         detail = tuning.openNotesLabel,
                         detailLetterSpacing = true,
                         selected = settings.tuning == tuning,
-                        onClick = { onUpdate { it.copy(tuning = tuning) } },
+                        onClick = {
+                            if (tuning != settings.tuning) onUpdate { it.copy(guitarTuning = tuning) }
+                        },
                     )
                 }
             }
@@ -98,7 +101,7 @@ fun SettingsScreen(
                 NotationRow(settings.notation, onSelect = { notation -> onUpdate { it.copy(notation = notation) } })
                 SwitchRow(
                     name = "Left-handed neck",
-                    detail = "Mirror the strings, low E on the right",
+                    detail = "Reverse the order of the strings",
                     checked = settings.leftHanded,
                     onCheckedChange = { checked -> onUpdate { it.copy(leftHanded = checked) } },
                 )
@@ -144,16 +147,13 @@ private fun OptionRow(
     detail: String,
     selected: Boolean,
     onClick: () -> Unit,
-    enabled: Boolean = true,
     detailLetterSpacing: Boolean = false,
-    trailing: @Composable () -> Unit = {},
 ) {
     Row(
         Modifier
             .fillMaxWidth()
             .height(64.dp)
-            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
-            .alpha(if (enabled) 1f else DISABLED_ROW_ALPHA)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -161,10 +161,8 @@ private fun OptionRow(
         RadioButton(
             selected = selected,
             onClick = null,
-            enabled = enabled,
             colors = RadioButtonDefaults.colors(
                 unselectedColor = MaterialTheme.colorScheme.outline,
-                disabledUnselectedColor = MaterialTheme.colorScheme.outline,
             ),
         )
         TwoLineLabel(
@@ -173,7 +171,6 @@ private fun OptionRow(
             Modifier.weight(1f),
             detailLetterSpacing = detailLetterSpacing,
         )
-        trailing()
     }
 }
 
@@ -187,19 +184,6 @@ private fun TwoLineLabel(name: String, detail: String, modifier: Modifier = Modi
             color = FretwiseTheme.colors.textMuted,
             letterSpacing = if (detailLetterSpacing) 1.5.sp else MaterialTheme.typography.bodyMedium.letterSpacing,
         )
-    }
-}
-
-@Composable
-private fun SoonBadge() {
-    Box(
-        Modifier
-            .height(24.dp)
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(12.dp))
-            .padding(horizontal = 10.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text("Soon", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -263,7 +247,6 @@ private fun SwitchRow(name: String, detail: String, checked: Boolean, onCheckedC
     }
 }
 
-private const val DISABLED_ROW_ALPHA = 0.6f
 
 @Preview(widthDp = 412, heightDp = 915)
 @Composable

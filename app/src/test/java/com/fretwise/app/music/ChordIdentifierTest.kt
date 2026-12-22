@@ -50,4 +50,20 @@ class ChordIdentifierTest {
         assertTrue(read(m, m, m, m, m, 0) is ChordReading.NoChord)
         assertTrue(read(m, m, m, 4, 5, 6) is ChordReading.NoChord) // B, E, A♯: no match
     }
+
+    @Test fun highGUsesSoundingBass() {
+        assertEquals("C", bestName(0, 0, 0, 3, tuning = Tuning.HighG))
+        assertEquals("G/D", bestName(0, 2, 3, 2, tuning = Tuning.HighG))
+        assertEquals("C6", bestName(0, 0, 0, 0, tuning = Tuning.HighG))
+        assertEquals("C/E", bestName(0, m, 0, 3, tuning = Tuning.HighG))
+    }
+
+    @Test fun instrumentShapesMatchTunings() {
+        for (tuning in Tuning.entries) {
+            val instrument = tuning.instrument
+            assertEquals(instrument.stringCount, tuning.openStrings.size)
+            assertEquals(instrument.stringCount, Fingering.initial(instrument).frets.size)
+            assertTrue(Fingering.cleared(instrument).soundingPitchClasses(tuning).isEmpty())
+        }
+    }
 }

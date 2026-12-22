@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.fretwise.app.FretwiseViewModel
 import com.fretwise.app.music.Fingering
 import com.fretwise.app.music.Notation
+import com.fretwise.app.music.Instrument
 import com.fretwise.app.music.Tuning
 import com.fretwise.app.ui.theme.FretwiseTheme
 
@@ -51,8 +52,9 @@ private val OpenNutHeight = 7.dp
 private val InlayDiameter = 16.dp
 private val DotDiameter = 40.dp
 
-/** String gauges in dp, lowest string first. */
-private val StringWidths = listOf(3.2.dp, 2.7.dp, 2.2.dp, 1.8.dp, 1.4.dp, 1.1.dp)
+/** String gauges in physical tuning order. */
+private val UkuleleWidths = listOf(1.8.dp, 2.5.dp, 2.dp, 1.5.dp)
+private val GuitarWidths = listOf(3.2.dp, 2.7.dp, 2.2.dp, 1.8.dp, 1.4.dp, 1.1.dp)
 private val SingleInlayFrets = setOf(3, 5, 7, 9, 15, 17)
 private const val DoubleInlayFret = 12
 
@@ -72,11 +74,11 @@ fun FretboardNeck(
     onSetFret: (string: Int, fret: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val strings = (0 until Fingering.STRING_COUNT).toList().let { if (leftHanded) it.reversed() else it }
+    val strings = tuning.openStrings.indices.toList().let { if (leftHanded) it.reversed() else it }
     val nutHeight = if (baseFret == FretwiseViewModel.MIN_BASE_FRET) OpenNutHeight else FretWireHeight
     val rowCount = FretwiseViewModel.VISIBLE_FRETS
 
-    BoxWithConstraints(modifier.semantics { contentDescription = "Guitar neck" }) {
+    BoxWithConstraints(modifier.semantics { contentDescription = "${tuning.instrument.label} neck" }) {
         val rowHeight = ((maxHeight - HeadHeight - nutHeight) / rowCount).coerceIn(MinRowHeight, MaxRowHeight)
         Column {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -85,7 +87,7 @@ fun FretboardNeck(
                     strings.forEach { string ->
                         StringHead(
                             fret = frets[string],
-                            string = string,
+                            stringNumber = strings.size - string,
                             openNote = notation.noteName(tuning.openStrings[string]),
                             onToggle = { onSetFret(string, if (frets[string] == Fingering.MUTED) 0 else Fingering.MUTED) },
                             modifier = Modifier.weight(1f),
@@ -123,7 +125,7 @@ fun FretboardNeck(
 }
 
 @Composable
-private fun StringHead(fret: Int, string: Int, openNote: String, onToggle: () -> Unit, modifier: Modifier) {
+private fun StringHead(fret: Int, stringNumber: Int, openNote: String, onToggle: () -> Unit, modifier: Modifier) {
     val scheme = MaterialTheme.colorScheme
     val (mark, color, state) = when (fret) {
         Fingering.MUTED -> Triple("×", scheme.outline, "muted")
@@ -136,7 +138,7 @@ private fun StringHead(fret: Int, string: Int, openNote: String, onToggle: () ->
             .height(HeadHeight)
             .clickable(onClickLabel = action, role = Role.Button, onClick = onToggle)
             .clearAndSetSemantics {
-                contentDescription = "String ${Fingering.STRING_COUNT - string}, $openNote, $state. Tap to $action"
+                contentDescription = "String $stringNumber, $openNote, $state. Tap to $action"
             },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
@@ -197,8 +199,9 @@ private fun Board(
                     size = Size(size.width, FretWireHeight.toPx()),
                 )
             }
+            val widths = if (tuning.instrument == Instrument.Ukulele) UkuleleWidths else GuitarWidths
             strings.forEachIndexed { column, string ->
-                val width = StringWidths[string].toPx()
+                val width = widths[string].toPx()
                 drawRect(
                     colors.string,
                     topLeft = Offset(pad + (column + 0.5f) * cell - width / 2, top),
@@ -214,7 +217,7 @@ private fun Board(
                         val note = notation.noteName(tuning.openStrings[string] + fret)
                         FretCell(
                             selected = frets[string] == fret,
-                            label = "String ${Fingering.STRING_COUNT - string}, fret $fret, $note",
+                            label = "String ${strings.size - string}, fret $fret, $note",
                             dotText = if (showNoteNames) note else "",
                             onToggle = { selected -> onSetFret(string, if (selected) fret else Fingering.MUTED) },
                             modifier = Modifier.weight(1f),
