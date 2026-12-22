@@ -16,6 +16,8 @@ data class FretwiseSettings(
     val ukuleleTuning: Tuning = Tuning.HighG,
     val notation: Notation = Notation.Sharps,
     val leftHanded: Boolean = false,
+    val muted: Boolean = false,
+    val previewNotes: Boolean = true,
     val showBass: Boolean = false,
     val noteNamesOnDots: Boolean = true,
     val onboarded: Boolean = false,
@@ -51,6 +53,8 @@ class SettingsRepository(context: Context) {
             ukuleleTuning = enumOrDefault(prefs.getString(KEY_UKULELE_TUNING, null), defaults.ukuleleTuning),
             notation = enumOrDefault(prefs.getString(KEY_NOTATION, null), defaults.notation),
             leftHanded = prefs.getBoolean(KEY_LEFT_HANDED, defaults.leftHanded),
+            muted = prefs.getBoolean(KEY_MUTED, defaults.muted),
+            previewNotes = prefs.getBoolean(KEY_PREVIEW_NOTES, defaults.previewNotes),
             showBass = prefs.getBoolean(KEY_SHOW_BASS, defaults.showBass),
             noteNamesOnDots = prefs.getBoolean(KEY_NOTE_NAMES, defaults.noteNamesOnDots),
             onboarded = prefs.getBoolean(KEY_ONBOARDED, defaults.onboarded),
@@ -63,6 +67,8 @@ class SettingsRepository(context: Context) {
         putString(KEY_UKULELE_TUNING, settings.ukuleleTuning.name)
         putString(KEY_NOTATION, settings.notation.name)
         putBoolean(KEY_LEFT_HANDED, settings.leftHanded)
+        putBoolean(KEY_MUTED, settings.muted)
+        putBoolean(KEY_PREVIEW_NOTES, settings.previewNotes)
         putBoolean(KEY_SHOW_BASS, settings.showBass)
         putBoolean(KEY_NOTE_NAMES, settings.noteNamesOnDots)
         putBoolean(KEY_ONBOARDED, settings.onboarded)
@@ -77,6 +83,8 @@ class SettingsRepository(context: Context) {
         const val KEY_TUNING = "tuning"
         const val KEY_NOTATION = "notation"
         const val KEY_LEFT_HANDED = "left_handed"
+        const val KEY_MUTED = "muted"
+        const val KEY_PREVIEW_NOTES = "preview_notes"
         const val KEY_SHOW_BASS = "show_bass"
         const val KEY_NOTE_NAMES = "note_names_on_dots"
         const val KEY_ONBOARDED = "onboarded"

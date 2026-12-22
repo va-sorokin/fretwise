@@ -8,13 +8,16 @@ data class Fingering(val frets: List<Int>) {
     fun withFret(string: Int, fret: Int): Fingering =
         Fingering(frets.toMutableList().also { it[string] = fret })
 
-    /** Pitch classes of the sounding strings, ordered from the lowest pitch up. */
-    fun soundingPitchClasses(tuning: Tuning): List<Int> {
+    /** Absolute MIDI pitches in physical order, including doubled notes. */
+    fun soundingNotes(tuning: Tuning): List<Int> {
         require(frets.size == tuning.openStrings.size)
         return frets.mapIndexedNotNull { string, fret ->
             if (fret == MUTED) null else tuning.openStrings[string] + fret
-        }.sorted().map { it % 12 }
+        }
     }
+
+    fun soundingPitchClasses(tuning: Tuning): List<Int> =
+        soundingNotes(tuning).sorted().map { it % 12 }
 
     companion object {
         const val MUTED = -1

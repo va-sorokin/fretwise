@@ -27,6 +27,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -34,7 +35,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import com.fretwise.app.FretwiseViewModel
+import com.fretwise.app.audio.StringPlayer
 import com.fretwise.app.data.FretwiseSettings
 import com.fretwise.app.music.ChordIdentifier
 import com.fretwise.app.music.Instrument
@@ -47,12 +50,18 @@ fun ChordFinderScreen(
     settings: FretwiseSettings,
     frets: List<Int>,
     baseFret: Int,
+    onMute: (Boolean) -> Unit,
     onSetFret: (string: Int, fret: Int) -> Unit,
     onShiftWindow: (delta: Int) -> Unit,
     onClear: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val scope = rememberCoroutineScope()
+    val player = remember(scope) { StringPlayer(scope) }
+    LifecycleStartEffect(player) {
+        onStopOrDispose { player.stop() }
+    }
     val reading = remember(frets, settings.tuning, settings.notation) {
         ChordIdentifier.read(Fingering(frets).soundingPitchClasses(settings.tuning), settings.notation)
     }
@@ -69,7 +78,19 @@ fun ChordFinderScreen(
                 .padding(start = 16.dp, top = 4.dp, end = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            ChordReadout(reading = reading, notation = settings.notation, showBass = settings.showBass)
+            ChordReadout(
+                reading = reading,
+                notation = settings.notation,
+                showBass = settings.showBass,
+                muted = settings.muted,
+                onToggleMute = {
+                    player.stop()
+                    onMute(!settings.muted)
+                },
+                onPlay = {
+                    player.play(Fingering(frets).soundingNotes(settings.tuning), settings.instrument)
+                },
+            )
             FretboardNeck(
                 frets = frets,
                 baseFret = baseFret,
@@ -77,14 +98,21 @@ fun ChordFinderScreen(
                 notation = settings.notation,
                 leftHanded = settings.leftHanded,
                 showNoteNames = settings.noteNamesOnDots,
-                onSetFret = onSetFret,
+                onSetFret = { string, fret ->
+                    onSetFret(string, fret)
+                    if (settings.previewNotes && !settings.muted && fret != Fingering.MUTED) {
+                        player.play(listOf(settings.tuning.openStrings[string] + fret), settings.instrument)
+                    } else {
+                        player.stop()
+                    }
+                },
                 modifier = Modifier.weight(1f),
             )
         }
         FinderFooter(
             baseFret = baseFret,
             onShiftWindow = onShiftWindow,
-            onClear = onClear,
+            onClear = { player.stop(); onClear() },
         )
     }
 }
@@ -214,6 +242,7 @@ private fun ChordFinderScreenPreview() {
                 settings = FretwiseSettings(onboarded = true),
                 frets = Fingering.initial(Instrument.Guitar).frets,
                 baseFret = 1,
+                onMute = {},
                 onSetFret = { _, _ -> },
                 onShiftWindow = {},
                 onClear = {},

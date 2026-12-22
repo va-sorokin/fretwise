@@ -10,6 +10,10 @@ import androidx.compose.ui.unit.dp
 
 /** 24dp stroke icons from the design; tint them with Icon's tint. */
 object FretwiseIcons {
+    private const val SPEAKER = "M3 9H7L12 5V19L7 15H3Z"
+    val Sound = strokeIcon("Sound", SPEAKER, "M16 9Q19 12 16 15M19 6Q25 12 19 18")
+    val Muted = strokeIcon("Muted", SPEAKER, "M16 9L22 15M22 9L16 15")
+    val Play = strokeIcon("Play", "M7 4L20 12L7 20Z")
     val Tune = strokeIcon("Tune", "M4 6h10M4 12h4M12 12h8M4 18h12", circle(16, 6), circle(10, 12), circle(18, 18))
     val Back = strokeIcon("Back", "M19 12H5M12 19l-7-7 7-7")
     val Minus = strokeIcon("Minus", "M5 12h14")

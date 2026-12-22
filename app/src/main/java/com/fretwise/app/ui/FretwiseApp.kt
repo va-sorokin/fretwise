@@ -55,6 +55,7 @@ fun FretwiseApp(viewModel: FretwiseViewModel = viewModel()) {
                         settings = settings,
                         frets = frets,
                         baseFret = baseFret,
+                        onMute = { muted -> viewModel.updateSettings { it.copy(muted = muted) } },
                         onSetFret = neck::setFret,
                         onShiftWindow = neck::shiftWindow,
                         onClear = neck::clearFrets,

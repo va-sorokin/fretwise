@@ -95,6 +95,14 @@ fun SettingsScreen(
                     )
                 }
             }
+            SettingsSection("Sound") {
+                SwitchRow(
+                    name = "Play notes on tap",
+                    detail = "Preview fretted and open strings",
+                    checked = settings.previewNotes,
+                    onCheckedChange = { checked -> onUpdate { it.copy(previewNotes = checked) } },
+                )
+            }
             SettingsSection("Display") {
                 NotationRow(settings.notation, onSelect = { notation -> onUpdate { it.copy(notation = notation) } })
                 SwitchRow(

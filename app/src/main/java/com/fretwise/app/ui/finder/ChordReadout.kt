@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import com.fretwise.app.music.ChordReading
 import com.fretwise.app.music.Notation
 import com.fretwise.app.music.degreeName
+import com.fretwise.app.ui.FretwiseIcons
 import com.fretwise.app.ui.theme.FretwiseTheme
 
 /** Chord names longer than this drop to the smaller display size so they fit one line. */
@@ -37,9 +41,17 @@ private const val LONG_NAME_LENGTH = 7
 
 /** The card above the neck: chord name, its quality, and the notes being played. */
 @Composable
-fun ChordReadout(reading: ChordReading, notation: Notation, showBass: Boolean, modifier: Modifier = Modifier) {
+fun ChordReadout(
+    reading: ChordReading,
+    notation: Notation,
+    showBass: Boolean,
+    muted: Boolean,
+    onToggleMute: () -> Unit,
+    onPlay: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val scheme = MaterialTheme.colorScheme
-    val muted = FretwiseTheme.colors.textMuted
+    val secondaryText = FretwiseTheme.colors.textMuted
     val typography = MaterialTheme.typography
 
     Surface(
@@ -55,30 +67,41 @@ fun ChordReadout(reading: ChordReading, notation: Notation, showBass: Boolean, m
                 .padding(horizontal = 24.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            when (reading) {
-                is ChordReading.Chord -> {
-                    val name = reading.best.name(notation, showBass)
-                    Text(
-                        name,
-                        style = if (name.length > LONG_NAME_LENGTH) typography.displayLarge.copy(fontSize = 40.sp)
-                        else typography.displayLarge,
-                        color = scheme.onPrimaryContainer,
+            val name = when (reading) {
+                is ChordReading.Chord -> reading.best.name(notation, showBass)
+                is ChordReading.NoChord -> "No chord"
+                ChordReading.Empty -> "—"
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    name,
+                    modifier = Modifier.weight(1f),
+                    style = when {
+                        reading !is ChordReading.Chord -> typography.displayMedium
+                        name.length > LONG_NAME_LENGTH -> typography.displayLarge.copy(fontSize = 40.sp)
+                        else -> typography.displayLarge
+                    },
+                    color = if (reading is ChordReading.Chord) scheme.onPrimaryContainer else secondaryText,
+                )
+                IconButton(onClick = onToggleMute) {
+                    Icon(
+                        if (muted) FretwiseIcons.Muted else FretwiseIcons.Sound,
+                        contentDescription = if (muted) "Unmute sound" else "Mute sound",
                     )
-                    Text(reading.best.description(notation, showBass), style = typography.bodyLarge, color = scheme.onSurfaceVariant)
                 }
-                is ChordReading.NoChord -> {
-                    Text("No chord", style = typography.displayMedium, color = muted)
-                    Text(
-                        "These notes don’t form a chord we recognize",
-                        style = typography.bodyLarge,
-                        color = scheme.onSurfaceVariant,
-                    )
-                }
-                ChordReading.Empty -> {
-                    Text("—", style = typography.displayMedium, color = muted)
-                    Text("Tap the neck to place notes", style = typography.bodyLarge, color = scheme.onSurfaceVariant)
+                FilledIconButton(onClick = onPlay, enabled = !muted && reading != ChordReading.Empty) {
+                    Icon(FretwiseIcons.Play, contentDescription = "Play chord")
                 }
             }
+            Text(
+                when (reading) {
+                    is ChordReading.Chord -> reading.best.description(notation, showBass)
+                    is ChordReading.NoChord -> "These notes don’t form a chord we recognize"
+                    ChordReading.Empty -> "Tap the neck to place notes"
+                },
+                style = typography.bodyLarge,
+                color = scheme.onSurfaceVariant,
+            )
 
             NoteChips(reading, notation, Modifier.padding(top = 10.dp))
 
@@ -91,7 +114,7 @@ fun ChordReadout(reading: ChordReading, notation: Notation, showBass: Boolean, m
                         }
                     },
                     style = typography.bodyMedium,
-                    color = muted,
+                    color = secondaryText,
                 )
             }
         }
