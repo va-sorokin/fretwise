@@ -21,10 +21,10 @@ data class Fingering(val frets: List<Int>) {
 
         /** C major in open position, the shape shown on first launch. */
         fun initial(instrument: Instrument) = when (instrument) {
-            Instrument.Guitar -> Fingering(listOf(MUTED, 3, 2, 0, 1, 0))
+            Instrument.Guitar -> Fingering(listOf(0, 3, 2, 0, 1, 0))
             Instrument.Ukulele -> Fingering(listOf(0, 0, 0, 3))
         }
 
-        fun cleared(instrument: Instrument) = Fingering(List(instrument.stringCount) { MUTED })
+        fun cleared(instrument: Instrument) = Fingering(List(instrument.stringCount) { 0 })
     }
 }

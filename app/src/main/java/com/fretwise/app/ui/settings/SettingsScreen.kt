@@ -100,6 +100,12 @@ fun SettingsScreen(
             SettingsSection("Display") {
                 NotationRow(settings.notation, onSelect = { notation -> onUpdate { it.copy(notation = notation) } })
                 SwitchRow(
+                    name = "Show bass note",
+                    detail = "Show inversions as C/E instead of C",
+                    checked = settings.showBass,
+                    onCheckedChange = { checked -> onUpdate { it.copy(showBass = checked) } },
+                )
+                SwitchRow(
                     name = "Left-handed neck",
                     detail = "Reverse the order of the strings",
                     checked = settings.leftHanded,

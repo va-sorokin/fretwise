@@ -29,6 +29,8 @@ class ChordIdentifierTest {
         val reading = read(0, 3, 2, 0, 1, 0) as ChordReading.Chord
         assertEquals("C/E", reading.best.name(Notation.Sharps))
         assertEquals("C major, E in the bass", reading.best.description(Notation.Sharps))
+        assertEquals("C", reading.best.name(Notation.Sharps, showBass = false))
+        assertEquals("C major", reading.best.description(Notation.Sharps, showBass = false))
     }
 
     @Test fun ambiguousShapeOffersAlternates() {
@@ -36,6 +38,7 @@ class ChordIdentifierTest {
         val reading = read(m, 0, 2, 0, 1, 0) as ChordReading.Chord
         assertEquals("Am7", reading.best.name(Notation.Sharps))
         assertEquals(listOf("C6/A"), reading.alternates.map { it.name(Notation.Sharps) })
+        assertEquals("C6", reading.alternates.single().name(Notation.Sharps, showBass = false))
     }
 
     @Test fun flatsAndTunings() {
@@ -63,7 +66,8 @@ class ChordIdentifierTest {
             val instrument = tuning.instrument
             assertEquals(instrument.stringCount, tuning.openStrings.size)
             assertEquals(instrument.stringCount, Fingering.initial(instrument).frets.size)
-            assertTrue(Fingering.cleared(instrument).soundingPitchClasses(tuning).isEmpty())
+            assertEquals(List(instrument.stringCount) { 0 }, Fingering.cleared(instrument).frets)
+            assertTrue(m !in Fingering.initial(instrument).frets)
         }
     }
 }

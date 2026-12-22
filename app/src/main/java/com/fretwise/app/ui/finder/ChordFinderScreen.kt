@@ -69,7 +69,7 @@ fun ChordFinderScreen(
                 .padding(start = 16.dp, top = 4.dp, end = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            ChordReadout(reading = reading, notation = settings.notation)
+            ChordReadout(reading = reading, notation = settings.notation, showBass = settings.showBass)
             FretboardNeck(
                 frets = frets,
                 baseFret = baseFret,

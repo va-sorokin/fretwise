@@ -15,6 +15,7 @@ data class FretwiseSettings(
     val guitarTuning: Tuning = Tuning.Standard,
     val notation: Notation = Notation.Sharps,
     val leftHanded: Boolean = false,
+    val showBass: Boolean = false,
     val noteNamesOnDots: Boolean = true,
     val onboarded: Boolean = false,
 ) {
@@ -43,6 +44,7 @@ class SettingsRepository(context: Context) {
             guitarTuning = enumOrDefault(prefs.getString(KEY_TUNING, null), defaults.guitarTuning),
             notation = enumOrDefault(prefs.getString(KEY_NOTATION, null), defaults.notation),
             leftHanded = prefs.getBoolean(KEY_LEFT_HANDED, defaults.leftHanded),
+            showBass = prefs.getBoolean(KEY_SHOW_BASS, defaults.showBass),
             noteNamesOnDots = prefs.getBoolean(KEY_NOTE_NAMES, defaults.noteNamesOnDots),
             onboarded = prefs.getBoolean(KEY_ONBOARDED, defaults.onboarded),
         )
@@ -53,6 +55,7 @@ class SettingsRepository(context: Context) {
         putString(KEY_TUNING, settings.guitarTuning.name)
         putString(KEY_NOTATION, settings.notation.name)
         putBoolean(KEY_LEFT_HANDED, settings.leftHanded)
+        putBoolean(KEY_SHOW_BASS, settings.showBass)
         putBoolean(KEY_NOTE_NAMES, settings.noteNamesOnDots)
         putBoolean(KEY_ONBOARDED, settings.onboarded)
     }
@@ -65,6 +68,7 @@ class SettingsRepository(context: Context) {
         const val KEY_TUNING = "tuning"
         const val KEY_NOTATION = "notation"
         const val KEY_LEFT_HANDED = "left_handed"
+        const val KEY_SHOW_BASS = "show_bass"
         const val KEY_NOTE_NAMES = "note_names_on_dots"
         const val KEY_ONBOARDED = "onboarded"
     }

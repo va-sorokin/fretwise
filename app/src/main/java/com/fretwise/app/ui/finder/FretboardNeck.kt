@@ -219,7 +219,7 @@ private fun Board(
                             selected = frets[string] == fret,
                             label = "String ${strings.size - string}, fret $fret, $note",
                             dotText = if (showNoteNames) note else "",
-                            onToggle = { selected -> onSetFret(string, if (selected) fret else Fingering.MUTED) },
+                            onToggle = { selected -> onSetFret(string, if (selected) fret else 0) },
                             modifier = Modifier.weight(1f),
                         )
                     }

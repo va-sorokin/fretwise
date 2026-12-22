@@ -37,7 +37,7 @@ private const val LONG_NAME_LENGTH = 7
 
 /** The card above the neck: chord name, its quality, and the notes being played. */
 @Composable
-fun ChordReadout(reading: ChordReading, notation: Notation, modifier: Modifier = Modifier) {
+fun ChordReadout(reading: ChordReading, notation: Notation, showBass: Boolean, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     val muted = FretwiseTheme.colors.textMuted
     val typography = MaterialTheme.typography
@@ -57,14 +57,14 @@ fun ChordReadout(reading: ChordReading, notation: Notation, modifier: Modifier =
         ) {
             when (reading) {
                 is ChordReading.Chord -> {
-                    val name = reading.best.name(notation)
+                    val name = reading.best.name(notation, showBass)
                     Text(
                         name,
                         style = if (name.length > LONG_NAME_LENGTH) typography.displayLarge.copy(fontSize = 40.sp)
                         else typography.displayLarge,
                         color = scheme.onPrimaryContainer,
                     )
-                    Text(reading.best.description(notation), style = typography.bodyLarge, color = scheme.onSurfaceVariant)
+                    Text(reading.best.description(notation, showBass), style = typography.bodyLarge, color = scheme.onSurfaceVariant)
                 }
                 is ChordReading.NoChord -> {
                     Text("No chord", style = typography.displayMedium, color = muted)
@@ -87,7 +87,7 @@ fun ChordReadout(reading: ChordReading, notation: Notation, modifier: Modifier =
                     buildAnnotatedString {
                         append("Also reads as ")
                         withStyle(SpanStyle(color = scheme.onBackground, fontWeight = FontWeight.SemiBold)) {
-                            append(reading.alternates.joinToString(" · ") { it.name(notation) })
+                            append(reading.alternates.joinToString(" · ") { it.name(notation, showBass) })
                         }
                     },
                     style = typography.bodyMedium,

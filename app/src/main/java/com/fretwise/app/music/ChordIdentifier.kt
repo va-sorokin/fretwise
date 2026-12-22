@@ -5,12 +5,12 @@ data class ChordType(val suffix: String, val quality: String, val intervals: Lis
 data class ChordMatch(val root: Int, val bass: Int, val type: ChordType) {
     val isInversion: Boolean get() = root != bass
 
-    fun name(notation: Notation): String =
-        notation.noteName(root) + type.suffix + if (isInversion) "/" + notation.noteName(bass) else ""
+    fun name(notation: Notation, showBass: Boolean = true): String =
+        notation.noteName(root) + type.suffix + if (showBass && isInversion) "/" + notation.noteName(bass) else ""
 
-    fun description(notation: Notation): String =
+    fun description(notation: Notation, showBass: Boolean = true): String =
         notation.noteName(root) + " " + type.quality +
-            if (isInversion) ", " + notation.noteName(bass) + " in the bass" else ""
+            if (showBass && isInversion) ", " + notation.noteName(bass) + " in the bass" else ""
 }
 
 /** What the current fingering reads as. */
