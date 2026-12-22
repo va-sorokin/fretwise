@@ -1,5 +1,6 @@
 package com.fretwise.app.music
 
+import com.fretwise.app.data.FretwiseSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -59,6 +60,20 @@ class ChordIdentifierTest {
         assertEquals("G/D", bestName(0, 2, 3, 2, tuning = Tuning.HighG))
         assertEquals("C6", bestName(0, 0, 0, 0, tuning = Tuning.HighG))
         assertEquals("C/E", bestName(0, m, 0, 3, tuning = Tuning.HighG))
+    }
+
+    @Test fun ukuleleTuningsChangeTheSameShape() {
+        assertEquals("C/G", bestName(0, 0, 0, 3, tuning = Tuning.LowG))
+        assertEquals("G/D", bestName(0, 0, 0, 3, tuning = Tuning.Baritone))
+        assertEquals("D", bestName(0, 0, 0, 3, tuning = Tuning.HighA))
+    }
+
+    @Test fun tuningChoicesAreIndependent() {
+        val uke = FretwiseSettings().withTuning(Tuning.DropD).copy(instrument = Instrument.Ukulele)
+        assertEquals(Tuning.HighG, uke.tuning)
+        val baritone = uke.withTuning(Tuning.Baritone)
+        assertEquals(Tuning.Baritone, baritone.tuning)
+        assertEquals(Tuning.DropD, baritone.copy(instrument = Instrument.Guitar).tuning)
     }
 
     @Test fun instrumentShapesMatchTunings() {

@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.update
 data class FretwiseSettings(
     val instrument: Instrument = Instrument.Guitar,
     val guitarTuning: Tuning = Tuning.Standard,
+    val ukuleleTuning: Tuning = Tuning.HighG,
     val notation: Notation = Notation.Sharps,
     val leftHanded: Boolean = false,
     val showBass: Boolean = false,
@@ -21,7 +22,12 @@ data class FretwiseSettings(
 ) {
     val tuning: Tuning get() = when (instrument) {
         Instrument.Guitar -> guitarTuning
-        Instrument.Ukulele -> Tuning.HighG
+        Instrument.Ukulele -> ukuleleTuning
+    }
+
+    fun withTuning(value: Tuning) = when (value.instrument) {
+        Instrument.Guitar -> copy(guitarTuning = value)
+        Instrument.Ukulele -> copy(ukuleleTuning = value)
     }
 }
 
@@ -42,6 +48,7 @@ class SettingsRepository(context: Context) {
         return FretwiseSettings(
             instrument = enumOrDefault(prefs.getString(KEY_INSTRUMENT, null), defaults.instrument),
             guitarTuning = enumOrDefault(prefs.getString(KEY_TUNING, null), defaults.guitarTuning),
+            ukuleleTuning = enumOrDefault(prefs.getString(KEY_UKULELE_TUNING, null), defaults.ukuleleTuning),
             notation = enumOrDefault(prefs.getString(KEY_NOTATION, null), defaults.notation),
             leftHanded = prefs.getBoolean(KEY_LEFT_HANDED, defaults.leftHanded),
             showBass = prefs.getBoolean(KEY_SHOW_BASS, defaults.showBass),
@@ -53,6 +60,7 @@ class SettingsRepository(context: Context) {
     private fun save(settings: FretwiseSettings) = prefs.edit {
         putString(KEY_INSTRUMENT, settings.instrument.name)
         putString(KEY_TUNING, settings.guitarTuning.name)
+        putString(KEY_UKULELE_TUNING, settings.ukuleleTuning.name)
         putString(KEY_NOTATION, settings.notation.name)
         putBoolean(KEY_LEFT_HANDED, settings.leftHanded)
         putBoolean(KEY_SHOW_BASS, settings.showBass)
@@ -65,6 +73,7 @@ class SettingsRepository(context: Context) {
 
     private companion object {
         const val KEY_INSTRUMENT = "instrument"
+        const val KEY_UKULELE_TUNING = "ukulele_tuning"
         const val KEY_TUNING = "tuning"
         const val KEY_NOTATION = "notation"
         const val KEY_LEFT_HANDED = "left_handed"

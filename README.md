@@ -1,6 +1,7 @@
 # Fretwise
 
-Android chord finder: tap notes on a guitar or high-G ukulele (G4 C4 E4 A4) neck, see the chord name.
+Android chord finder: tap notes on a guitar or ukulele neck, see the chord name.
+Ukulele tunings include High G (default), Low G, Baritone and D tuning.
 Kotlin + Jetpack Compose (Material 3), single activity.
 
 ## Layout

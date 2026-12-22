@@ -27,7 +27,10 @@ enum class Tuning(val label: String, val openNotesLabel: String, val openStrings
     DropD("Drop D", "D A D G B E", listOf(38, 45, 50, 55, 59, 64)),
     OpenG("Open G", "D G D G B D", listOf(38, 43, 50, 55, 59, 62)),
     Dadgad("DADGAD", "D A D G A D", listOf(38, 45, 50, 55, 57, 62)),
-    HighG("High G", "G C E A", listOf(67, 60, 64, 69), Instrument.Ukulele),
+    HighG("High G", "G4 C4 E4 A4", listOf(67, 60, 64, 69), Instrument.Ukulele),
+    LowG("Low G", "G3 C4 E4 A4", listOf(55, 60, 64, 69), Instrument.Ukulele),
+    Baritone("Baritone", "D3 G3 B3 E4", listOf(50, 55, 59, 64), Instrument.Ukulele),
+    HighA("D tuning", "A4 D4 F♯4 B4", listOf(69, 62, 66, 71), Instrument.Ukulele),
 }
 
 /** Interval name of a pitch class relative to a chord root. */

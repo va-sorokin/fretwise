@@ -91,9 +91,7 @@ fun SettingsScreen(
                         detail = tuning.openNotesLabel,
                         detailLetterSpacing = true,
                         selected = settings.tuning == tuning,
-                        onClick = {
-                            if (tuning != settings.tuning) onUpdate { it.copy(guitarTuning = tuning) }
-                        },
+                        onClick = { onUpdate { it.withTuning(tuning) } },
                     )
                 }
             }
